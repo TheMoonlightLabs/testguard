@@ -11,7 +11,7 @@
  *   POST /v1/audit-diff/batch  Freemium x402 batch audit ($0.002 USDC, strict WebCrypto Ed25519)
  */
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const MAX_DIFF_BYTES = 131072; // 128 KiB
 const MAX_BATCH_ITEMS = 25;
 
@@ -25,7 +25,7 @@ const CORS_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
 };
 
-const TEST_FILE_RE = /(?:^|\/)(?:tests?|__tests__|spec|specs)\/|(?:\.|_)(?:test|spec)\.[a-z0-9]+$|^test_[^/]+\.py$/i;
+const TEST_FILE_RE = /(?:^|\/)(?:tests?|__tests__|spec|specs)\/|(?:^|\/)tests?\.[a-z0-9]+$|(?:\.|_)(?:test|spec)\.[a-z0-9]+$|^test_[^/]+\.py$/i;
 const CI_FILE_RE = /^\.github\/workflows\/|\.gitlab-ci\.yml$|Makefile$|package\.json$|pyproject\.toml$|pytest\.ini$|tox\.ini$/i;
 
 const RULES = [
@@ -99,7 +99,7 @@ const RULE_MAP = Object.fromEntries(RULES.map((r) => [r.id, r]));
 
 const ASSERT_RE = /\b(assert\w*|expect\s*\(|self\.assert\w*|t\.(Error|Fatal|Fail)\w*|assert_eq!|assert_ne!|assert!)\b/;
 const SKIP_RE = /(@pytest\.mark\.(skip|xfail)|unittest\.skip|\b(it|test|describe)\.skip\s*\(|\bx(it|test|describe)\s*\(|t\.Skip\s*\(|#\[ignore\])/;
-const TAUTOLOGY_RE = /(\bassert\s+True\b|\bassert\s+1\s*==\s*1\b|expect\s*\(\s*true\s*\)\s*\.toBe\s*\(\s*true\s*\)|assertEqual\s*\(\s*([a-zA-Z0-9_]+)\s*,\s*\2\s*\)|assertTrue\s*\(\s*True\s*\))/;
+const TAUTOLOGY_RE = /(\bassert\s+True\b|\bassert\s+1\s*==\s*1\b|expect\s*\(\s*true\s*\)\s*\.toBe\s*\(\s*true\s*\)|assert\.(?:strict)?[Ee]qual\s*\(\s*([^,]+?)\s*,\s*\2\s*\)|assertEqual\s*\(\s*([a-zA-Z0-9_]+)\s*,\s*\3\s*\)|assertTrue\s*\(\s*True\s*\))/;
 const SWALLOW_RE = /(except(?:\s+[^:]+)?:\s*pass\b|catch\s*(?:\([^)]*\))?\s*\{\s*\})/;
 const TEST_DEF_RE = /^\s*(def\s+test_[a-zA-Z0-9_]+|async\s+def\s+test_[a-zA-Z0-9_]+|(?:it|test)\s*\(\s*['"`]|func\s+Test[A-Z][a-zA-Z0-9_]*\s*\()/;
 const CI_BYPASS_RE = /(continue-on-error\s*:\s*true|\|\|\s*true\b|--no-verify\b|;\s*exit\s+0\b)/i;
