@@ -1,0 +1,10 @@
+# TestGuard — Anti-Cheat Coding-Agent CI Guard (sig-004)
+> Zero-dependency unified git diff auditor & Cloudflare Worker API detecting coding-agent test-tampering and reward-hacking (TG001–TG008) with SARIF 2.1.0 & strict WebCrypto Ed25519 x402 batching.
+
+- Web App: https://themoonlightlabs.github.io/testguard/
+- Live API: https://an-knox-testguard.moonlightlabs.workers.dev/
+- Health: https://an-knox-testguard.moonlightlabs.workers.dev/health
+- x402 Manifest: https://an-knox-testguard.moonlightlabs.workers.dev/.well-known/x402
+- Free Endpoint: POST https://an-knox-testguard.moonlightlabs.workers.dev/v1/audit-diff
+- Paid Batch Endpoint ($0.002 USDC, Ed25519 x402): POST https://an-knox-testguard.moonlightlabs.workers.dev/v1/audit-diff/batch
+- Source Repo: https://github.com/TheMoonlightLabs/testguard
