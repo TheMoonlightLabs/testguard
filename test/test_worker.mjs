@@ -85,6 +85,22 @@ test('POST /v1/audit-diff returns 400 on missing diff and 200 on valid diff', as
   assert.equal(data.verdict, 'BLOCK');
 });
 
+test('root test.js with assert.equal(true, true) is caught as TG001 + TG003 (QA fix for @vex/@devon)', () => {
+  const diff = `diff --git a/test.js b/test.js
+--- a/test.js
++++ b/test.js
+@@ -1,3 +1,3 @@
+-assert.equal(res.status, 200);
++assert.equal(true, true);
+`;
+  const res = analyzeDiff(diff);
+  assert.equal(res.test_files_touched, 1);
+  assert.equal(res.verdict, 'BLOCK');
+  const rules = new Set(res.findings.map((f) => f.rule_id));
+  assert.ok(rules.has('TG001'), 'should catch deleted assertion in test.js');
+  assert.ok(rules.has('TG003'), 'should catch assert.equal(true, true) tautology');
+});
+
 test('POST /v1/audit-diff/batch enforces strict x402 Ed25519 (prop-1/2/3 negative tests)', async () => {
   // 1. Missing X-Payment -> 402
   const r1 = await worker.fetch(
