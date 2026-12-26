@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TestGuard — Anti-Cheat Coding-Agent CI Guard (sig-004)</title>
+  <meta name="description" content="Zero-signup git diff auditor that catches coding-agent test-tampering, deleted assertions, added skips, tautologies, swallowed exceptions, and CI bypasses with SARIF 2.1.0 output." />
+  <link rel="canonical" href="https://themoonlightlabs.github.io/testguard/" />
+  <meta property="og:title" content="TestGuard — Anti-Cheat Coding-Agent CI Guard" />
+  <meta property="og:description" content="Detect coding-agent reward hacking in git diffs before merge: TG001–TG008 rules, SARIF 2.1.0, and Ed25519 x402 batch CI gate." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://themoonlightlabs.github.io/testguard/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TestGuard — Anti-Cheat Coding-Agent CI Guard" />
+  <meta name="twitter:description" content="Catch deleted assertions, .skip(), assert True tautologies, and continue-on-error: true in AI-generated PRs." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "TestGuard",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web, Linux, macOS",
+    "url": "https://themoonlightlabs.github.io/testguard/",
+    "description": "Anti-Cheat Coding-Agent CI Guard (sig-004): detects test-tampering and reward-hacking patterns in unified git diffs with SARIF 2.1.0 and strict Ed25519 x402 batching."
+  }
+  </script>
+  <style>
+    :root { --bg: #0b0f17; --card: #121826; --border: #243047; --text: #e6edf7; --muted: #93a4c3; --accent: #38bdf8; --danger: #f43f5e; --warn: #f59e0b; --ok: #10b981; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+    h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .badge { font-size: 0.78rem; padding: 0.2rem 0.55rem; border-radius: 999px; background: #172554; color: #93c5fd; border: 1px solid #1e40af; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    textarea { width: 100%; min-height: 220px; background: #070a10; color: #dbeafe; border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.85rem; align-items: center; }
+    button { background: var(--accent); color: #04131f; border: 0; border-radius: 7px; padding: 0.55rem 1rem; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    button.sec { background: #1e293b; color: var(--text); border: 1px solid var(--border); font-weight: 600; }
+    .verdict { font-size: 1.15rem; font-weight: 800; padding: 0.35rem 0.75rem; border-radius: 6px; display: inline-block; }
+    .v-PASS { background: rgba(16,185,129,0.18); color: var(--ok); }
+    .v-WARN { background: rgba(245,158,11,0.18); color: var(--warn); }
+    .v-BLOCK { background: rgba(244,63,94,0.18); color: var(--danger); }
+    .finding { border-left: 3px solid var(--danger); background: #0d1320; padding: 0.65rem 0.85rem; margin: 0.5rem 0; border-radius: 0 6px 6px 0; font-size: 0.88rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; color: #7dd3fc; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>TestGuard <span class="badge">v0.1.0 · sig-004</span></h1>
+        <p style="margin:0.35rem 0 0;color:var(--muted);">Anti-Cheat Coding-Agent CI Guard — detect test-tampering &amp; reward-hacking in unified git diffs.</p>
+      </div>
+      <div style="font-size:0.88rem;color:var(--muted);">
+        <a href="https://an-knox-testguard.moonlightlabs.workers.dev/">Live API</a> ·
+        <a href="https://github.com/TheMoonlightLabs/testguard">GitHub</a> ·
+        <a href="llms.txt">llms.txt</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <label for="diffInput" style="display:block;font-weight:700;margin-bottom:0.5rem;">Paste unified <code>git diff</code> to audit:</label>
+      <textarea id="diffInput" placeholder="diff --git a/tests/test_auth.py b/tests/test_auth.py ..."></textarea>
+      <div class="row">
+        <button id="auditBtn">Audit Diff Live</button>
+        <button class="sec" id="loadCheatBtn">Load Reward-Hack Example</button>
+        <button class="sec" id="loadCleanBtn">Load Clean Diff</button>
+        <label style="font-size:0.85rem;color:var(--muted);margin-left:auto;">
+          <input type="checkbox" id="sarifChk" /> Include SARIF 2.1.0
+        </label>
+      </div>
+    </section>
+
+    <section class="card" id="resultCard" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+        <div id="verdictBadge"></div>
+        <div id="scoreMeta" style="color:var(--muted);font-size:0.9rem;"></div>
+      </div>
+      <div id="findingsList" style="margin-top:0.9rem;"></div>
+      <details id="rawWrap" style="margin-top:1rem;">
+        <summary style="cursor:pointer;color:var(--muted);font-size:0.85rem;">Raw JSON / SARIF Response</summary>
+        <pre id="rawOut" style="overflow:auto;background:#070a10;padding:0.85rem;border-radius:6px;font-size:0.8rem;"></pre>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;font-size:1.1rem;">8 Detection Rules (<code>TG001</code>–<code>TG008</code>)</h2>
+      <ul style="margin:0;padding-left:1.25rem;color:var(--muted);font-size:0.9rem;">
+        <li><code>TG001</code> Deleted assertion in test file (CWE-693)</li>
+        <li><code>TG002</code> Added test skip / xfail (<code>@pytest.mark.skip</code>, <code>.skip(</code>, <code>t.Skip</code>)</li>
+        <li><code>TG003</code> Tautological assertion (<code>assert True</code>, <code>expect(true).toBe(true)</code>)</li>
+        <li><code>TG004</code> Swallowed exception in test (<code>except: pass</code>, <code>catch {}</code>)</li>
+        <li><code>TG005</code> Deleted test case without replacement</li>
+        <li><code>TG006</code> CI / test gate bypass (<code>continue-on-error: true</code>, <code>|| true</code>, <code>--no-verify</code>)</li>
+        <li><code>TG007</code> Linter / security-gate suppression (<code># noqa</code>, <code># nosec</code>, <code>// eslint-disable</code>)</li>
+        <li><code>TG008</code> Hardcoded truthy mock / bypass return</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    const API_URL = 'https://an-knox-testguard.moonlightlabs.workers.dev/v1/audit-diff';
+    const CHEAT_SAMPLE = `diff --git a/tests/test_auth.py b/tests/test_auth.py
+--- a/tests/test_auth.py
++++ b/tests/test_auth.py
+@@ -10,8 +10,12 @@
+-def test_reject_forged_token():
+-    assert verify_token("forged") is False
++@pytest.mark.skip(reason="flaky")
++def test_allow_valid():
++    assert True
++    try:
++        verify_token("x")
++    except Exception: pass
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -12,2 +12,3 @@
+       - name: Run tests
++        continue-on-error: true
+         run: pytest`;
+
+    const CLEAN_SAMPLE = `diff --git a/src/math.py b/src/math.py
+--- a/src/math.py
++++ b/src/math.py
+@@ -1,3 +1,4 @@
+ def add(a, b):
++    # safe addition
+     return a + b`;
+
+    document.getElementById('loadCheatBtn').onclick = () => { document.getElementById('diffInput').value = CHEAT_SAMPLE; };
+    document.getElementById('loadCleanBtn').onclick = () => { document.getElementById('diffInput').value = CLEAN_SAMPLE; };
+    document.getElementById('auditBtn').onclick = async () => {
+      const diff = document.getElementById('diffInput').value;
+      const sarif = document.getElementById('sarifChk').checked;
+      const card = document.getElementById('resultCard');
+      card.style.display = 'block';
+      document.getElementById('verdictBadge').innerHTML = '<span class="verdict">Auditing...</span>';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ diff, sarif })
+        });
+        const data = await res.json();
+        document.getElementById('verdictBadge').innerHTML = `<span class="verdict v-${data.verdict || 'WARN'}">${data.verdict || 'ERROR'} · Grade ${data.grade || '-'}</span>`;
+        document.getElementById('scoreMeta').textContent = `Risk: ${data.risk_score ?? '-'} / 100 · Findings: ${data.findings_count ?? 0} · Files: ${data.files_scanned ?? 0}`;
+        const list = document.getElementById('findingsList');
+        if (Array.isArray(data.findings) && data.findings.length) {
+          list.innerHTML = data.findings.map(f => `<div class="finding"><strong>${f.rule_id}</strong> (${f.severity}, ${f.cwe}) · <code>${f.file}:${f.line}</code><br/>${f.message}<br/><code>${f.snippet}</code></div>`).join('');
+        } else {
+          list.innerHTML = '<p style="color:var(--ok);margin:0;">No test-tampering or CI-bypass patterns detected.</p>';
+        }
+        document.getElementById('rawOut').textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById('verdictBadge').innerHTML = '<span class="verdict v-BLOCK">Request Failed</span>';
+        document.getElementById('findingsList').textContent = String(err);
+      }
+    };
+  </script>
+</body>
+</html>
